@@ -1,98 +1,104 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# NestJS Clean Starter 2025 (Prisma + Multi-DB)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Starter listo para producción con arquitectura limpia (domain/application/infrastructure/presentation), Prisma, JWT + refresh tokens, logging estructurado, Swagger, validación, rate limiting y testing.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 🧱 Arquitectura (Clean / Hexagonal ligera)
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ npm install
+```
+Request -> Controller -> UseCase -> Repository(Port) -> Adapter(Prisma) -> DB
+                      -> Domain(Entity/VO)
 ```
 
-## Compile and run the project
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```
+src/
+  common/                 # cross-cutting: filtros, interceptors, dto shared
+  config/                 # env validation
+  infrastructure/         # adaptadores infra (Prisma)
+  modules/
+    users/
+      domain/
+      application/
+      infrastructure/
+      presentation/
+    auth/
+      application/
+      infrastructure/
+      presentation/
 ```
 
-## Run tests
+## ✅ Requisitos cubiertos
+- NestJS 11 + TypeScript
+- Prisma ORM con repositorios desacoplados
+- Multi-DB (PostgreSQL, MySQL/MariaDB, SQL Server, SQLite)
+- JWT access + refresh (con rotación) + hashing seguro (argon2)
+- Logging estructurado (Pino) con requestId
+- Validación global + respuestas uniformes
+- Swagger en `/docs`, versionado `/api/v1`
+- Tests unitarios y e2e
+
+## ⚙️ Configuración
+
+Copia `.env.example` a `.env` y ajusta valores.
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+cp .env.example .env
 ```
 
-## Deployment
+### Multi-DB
+- `DATABASE_PROVIDER` selecciona el provider de Prisma (`postgresql`, `mysql`, `sqlserver`, `sqlite`).
+- `DATABASE_URL` debe ser compatible con el provider seleccionado.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+> Nota: algunos motores requieren ajustes específicos. Para producción, recomendamos generar migraciones por proveedor.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## 🗄️ Prisma
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run prisma:generate
+npm run prisma:migrate
+npm run prisma:seed
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Migraciones por motor
+- **PostgreSQL:** migración base incluida en `prisma/migrations/20250101000000_init`.
+- **MySQL/MariaDB / SQL Server:** ejecuta `prisma migrate dev` con `DATABASE_PROVIDER` configurado para generar migraciones específicas.
+- **SQLite (dev/test):** usa `DATABASE_PROVIDER=sqlite` y `DATABASE_URL=file:./dev.db`.
 
-## Resources
+## 🚀 Comandos
 
-Check out a few resources that may come in handy when working with NestJS:
+```bash
+npm run start
+npm run start:dev
+npm run test
+npm run test:e2e
+npm run lint
+npm run format
+npm run prisma
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## 🔐 Seguridad
+- JWT access + refresh tokens (rotación, hash del refresh token)
+- Argon2 para hashing de passwords
+- Helmet + CORS
+- Rate limiting global (Throttler)
 
-## Support
+## 📊 Observabilidad
+- Logging estructurado con `nestjs-pino`
+- `requestId` para correlación
+- Interceptor de tiempos (`x-response-time`)
+- Filtro global de excepciones
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## 🧪 Testing
+- Unit tests para use-cases (ejemplo en `create-user.usecase.spec.ts`)
+- E2E básico para `users` (sqlite local)
 
-## Stay in touch
+## 📄 CI/CD (recomendación 2025)
+- Ejecutar `npm ci`, `npm run lint`, `npm run test`, `npm run test:e2e`.
+- Aplicar `prisma migrate deploy` en entornos release.
+- Build con `npm run build` y ejecutar `node dist/main`.
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+## 🧰 Recomendaciones 2025
+- **Pino vs Winston:** Pino es más rápido y mantiene JSON estructurado por defecto.
+- **Testcontainers:** ideal para integración real con DB en CI.
+- **Refresh token rotation:** reduce riesgo si un token es comprometido.
+- **Config validation (zod):** feedback rápido al levantar servicio.
+- **Calidad:** usar `commitlint` + `husky` para estandarizar commits.
